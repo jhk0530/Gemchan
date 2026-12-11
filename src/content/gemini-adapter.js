@@ -144,40 +144,61 @@
     }
   }
 
-  // Guarantee user chat is right-aligned with ONE crisp bubble (no double shadow box) + bottom-left timestamp
+  // Guarantee user chat is right-aligned with clean stacking for uploaded files + text bubble
   function decorateUserQuery(userQueryEl) {
-    const bubble =
-      userQueryEl.querySelector('.user-query-bubble-with-background') ||
-      userQueryEl.querySelector('.query-content') ||
-      userQueryEl.querySelector('.query-text');
-    if (!bubble) return;
-
-    if (bubble.dataset.aichanUserBubble !== 'true') {
-      userQueryEl.querySelectorAll('[data-aichan-user-bubble="true"]').forEach((old) => {
-        if (old !== bubble) old.removeAttribute('data-aichan-user-bubble');
-      });
-      bubble.dataset.aichanUserBubble = 'true';
-    }
-
-    // Mark every ancestor up to <user-query> so flex right-alignment is never blocked by nested wrappers
-    let p = bubble.parentElement;
-    while (p && p !== userQueryEl.parentElement) {
-      if (p.dataset.aichanUserRow !== 'true') {
-        p.dataset.aichanUserRow = 'true';
-      }
-      p = p.parentElement;
-    }
-
-    // Add KakaoTalk-style bottom-left timestamp right beside the user bubble
     if (!userQueryTimeMap.has(userQueryEl)) {
       userQueryTimeMap.set(userQueryEl, formatTimeNow());
     }
-    const existingTime = userQueryEl.querySelector('.aichan-user-time');
-    if (!existingTime && bubble.parentElement) {
-      const timeEl = document.createElement('span');
-      timeEl.className = 'aichan-user-time';
-      timeEl.textContent = userQueryTimeMap.get(userQueryEl);
-      bubble.parentElement.insertBefore(timeEl, bubble);
+    const timeStr = userQueryTimeMap.get(userQueryEl);
+
+    const bubble =
+      userQueryEl.querySelector('.user-query-bubble-with-background') ||
+      userQueryEl.querySelector('.query-text');
+
+    // Clean up any legacy timestamp nodes from previous versions
+    userQueryEl.querySelectorAll('.aichan-user-time').forEach((el) => el.remove());
+
+    const queryTextEl = bubble ? bubble.querySelector('.query-text') || bubble : null;
+    const bubbleText = queryTextEl ? (queryTextEl.innerText || queryTextEl.textContent || '').trim() : '';
+    const hasText = bubbleText.length > 0;
+
+    // Clear stale marks inside this user-query
+    userQueryEl.querySelectorAll('[data-aichan-user-bubble], [data-aichan-empty-bubble]').forEach((el) => {
+      if (el !== bubble) {
+        el.removeAttribute('data-aichan-user-bubble');
+        el.removeAttribute('data-aichan-empty-bubble');
+        el.removeAttribute('data-aichan-time');
+      }
+    });
+
+    if (bubble) {
+      // Mark every ancestor up to <user-query> as a right-aligned vertical column
+      // so file upload carousels stack cleanly above the text bubble without horizontal squishing
+      let p = bubble.parentElement;
+      while (p && p !== userQueryEl.parentElement) {
+        if (p.dataset.aichanUserCol !== 'true') {
+          p.dataset.aichanUserCol = 'true';
+        }
+        p.removeAttribute('data-aichan-user-row');
+        p = p.parentElement;
+      }
+
+      if (hasText) {
+        bubble.dataset.aichanUserBubble = 'true';
+        bubble.dataset.aichanTime = timeStr;
+        bubble.removeAttribute('data-aichan-empty-bubble');
+        userQueryEl.removeAttribute('data-aichan-files-only-time');
+      } else {
+        // File-only message with empty text bubble: hide the empty yellow bubble completely
+        bubble.dataset.aichanEmptyBubble = 'true';
+        bubble.removeAttribute('data-aichan-user-bubble');
+        bubble.removeAttribute('data-aichan-time');
+        userQueryEl.dataset.aichanFilesOnlyTime = timeStr;
+      }
+    } else {
+      // Pure attachment turn without any text bubble element
+      userQueryEl.dataset.aichanUserCol = 'true';
+      userQueryEl.dataset.aichanFilesOnlyTime = timeStr;
     }
   }
 

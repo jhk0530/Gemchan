@@ -431,15 +431,14 @@ html.aichan-enabled:not(.aichan-split) model-response message-content::before {
 }
 
 /* ==========================================================================
-   7. User Query Bubble — Strict Right Alignment, Flat Yellow, Curved Tail
+   7. User Query Bubble — Right-aligned Column (Supports File Uploads Cleanly)
    ========================================================================== */
 html.aichan-enabled user-query,
-html.aichan-enabled [data-aichan-user-row="true"] {
+html.aichan-enabled [data-aichan-user-col="true"] {
   display: flex !important;
-  flex-direction: row !important;
-  justify-content: flex-end !important;
+  flex-direction: column !important;
   align-items: flex-end !important;
-  gap: 6px !important;
+  gap: 8px !important;
   width: 100% !important;
   max-width: 100% !important;
   margin-left: 0 !important;
@@ -459,23 +458,24 @@ html.aichan-enabled user-query {
   margin-bottom: 10px !important;
 }
 
-/* Bottom-left timestamp right beside the yellow user bubble */
-.aichan-user-time {
-  display: none;
+/* Hide empty text bubble completely when user sends files only */
+html.aichan-enabled [data-aichan-empty-bubble="true"] {
+  display: none !important;
 }
 
-html.aichan-enabled .aichan-user-time {
-  display: inline-block;
+/* Clean right-aligned timestamp below file cards for file-only messages */
+html.aichan-enabled:not(.aichan-hide-timestamp) user-query[data-aichan-files-only-time]::after {
+  content: attr(data-aichan-files-only-time);
+  display: block;
   font-size: 11px;
-  line-height: 1;
+  line-height: 1.2;
   color: var(--aichan-meta-color);
-  white-space: nowrap;
-  flex: 0 0 auto;
-  padding-bottom: 2px;
+  margin-top: -2px;
+  margin-right: 2px;
   font-family: -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Pretendard", "Segoe UI", sans-serif;
 }
 
-/* Flat yellow user bubble with ZERO shadow and top-right curved tail */
+/* Flat yellow user bubble with ZERO shadow, bottom-left timestamp, and top-right curved tail */
 html.aichan-enabled [data-aichan-user-bubble="true"] {
   position: relative !important;
   flex: 0 0 auto !important;
@@ -493,6 +493,24 @@ html.aichan-enabled [data-aichan-user-bubble="true"] {
   box-sizing: border-box !important;
 }
 
+/* Bottom-left timestamp anchored outside the yellow bubble (never collides with file cards) */
+html.aichan-enabled:not(.aichan-hide-timestamp) [data-aichan-user-bubble="true"]::before {
+  content: attr(data-aichan-time);
+  position: absolute;
+  right: calc(100% + 7px);
+  bottom: 2px;
+  font-size: 11px;
+  line-height: 1;
+  color: var(--aichan-meta-color);
+  white-space: nowrap;
+  pointer-events: none;
+  background: transparent !important;
+  border: none !important;
+  box-shadow: none !important;
+  font-family: -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Pretendard", "Segoe UI", sans-serif;
+}
+
+/* Curved top-right KakaoTalk tail */
 html.aichan-enabled [data-aichan-user-bubble="true"]::after {
   content: "";
   position: absolute;
@@ -511,8 +529,7 @@ html.aichan-enabled [data-aichan-user-bubble="true"]::after {
 }
 
 /* Strip any inner Gemini background/shadow/padding inside the user bubble */
-html.aichan-enabled [data-aichan-user-bubble="true"] *,
-html.aichan-enabled [data-aichan-user-bubble="true"]::before {
+html.aichan-enabled [data-aichan-user-bubble="true"] * {
   background: transparent !important;
   background-color: transparent !important;
   box-shadow: none !important;
