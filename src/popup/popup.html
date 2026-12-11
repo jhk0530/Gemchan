@@ -16,7 +16,14 @@
             <img id="brandAvatar" class="brand-avatar face-zoom" alt="젬쨩" />
           </div>
         </div>
-        <h1 class="brand-title">젬톡</h1>
+        <input
+          type="text"
+          id="aiNameInput"
+          class="brand-name-input"
+          maxlength="20"
+          placeholder="젬쨩"
+          aria-label="이름 설정"
+        />
       </div>
 
       <label class="switch" title="익스텐션 켜기/끄기">
@@ -27,25 +34,18 @@
 
     <!-- Controls -->
     <main class="controls">
-      <section class="section two-col">
-        <div class="field">
-          <label class="field-label" for="aiNameInput">AI 표시 이름</label>
-          <input type="text" id="aiNameInput" class="text-input" maxlength="20" placeholder="젬쨩" />
-        </div>
-        <div class="field">
-          <label class="field-label" for="avatarSizeInput">
-            프로필 크기 <span id="avatarSizeValue" class="value-chip">60px</span>
-          </label>
-          <input type="range" id="avatarSizeInput" min="52" max="100" step="4" value="60" class="range-input" />
-        </div>
-      </section>
+      <div class="field">
+        <label class="field-label" for="avatarSizeInput">
+          프로필 크기 <span id="avatarSizeValue" class="value-chip">60px</span>
+        </label>
+        <input type="range" id="avatarSizeInput" min="52" max="100" step="4" value="60" class="range-input" />
+      </div>
     </main>
 
-    <!-- Footer Credits -->
+    <!-- Footer Links -->
     <footer class="footer">
-      <a href="https://github.com/nonunsaram/ai-chan-sheets-kr" target="_blank" rel="noopener noreferrer">
-        에셋 출처: ai-chan-sheets-kr (CC0 1.0)
-      </a>
+      <a href="https://github.com/nonunsaram/ai-chan-sheets-kr" target="_blank" rel="noopener noreferrer">에셋 출처</a>
+      <a href="https://github.com/jhk0530/Gemchan" target="_blank" rel="noopener noreferrer">Gemchan</a>
     </footer>
   </div>
 
