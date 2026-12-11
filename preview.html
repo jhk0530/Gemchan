@@ -1,0 +1,315 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>젬톡 — 로컬 테스트</title>
+  <link rel="stylesheet" href="src/content/messenger.css" />
+  <style>
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Pretendard", "Segoe UI", sans-serif;
+      background: #ffffff;
+      color: #1f1f1f;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+    }
+    body.dark-theme {
+      background: #131314;
+      color: #e3e3e3;
+    }
+    .toolbar {
+      position: sticky;
+      top: 0;
+      z-index: 50;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 10px 18px;
+      background: rgba(255, 255, 255, 0.94);
+      border-bottom: 1px solid #e2e8f0;
+      backdrop-filter: blur(8px);
+      font-size: 12.5px;
+    }
+    body.dark-theme .toolbar {
+      background: rgba(24, 26, 32, 0.94);
+      border-color: #2c303a;
+    }
+    .toolbar-group {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+    }
+    .btn {
+      padding: 6px 11px;
+      border-radius: 8px;
+      border: 1px solid #cbd5e1;
+      background: #ffffff;
+      color: #0f172a;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .btn.primary {
+      background: #2f938d;
+      border-color: #2f938d;
+      color: #ffffff;
+    }
+    .btn:hover { opacity: 0.9; }
+    select.btn { padding-right: 22px; }
+
+    /* Simulated Gemini scroll container */
+    chat-window {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      min-height: 0;
+    }
+    infinite-scroller.chat-history {
+      flex: 1;
+      display: block;
+      padding: 20px 16px 40px;
+      overflow-y: auto;
+    }
+    .conversation-container {
+      max-width: 820px;
+      margin: 0 auto;
+    }
+    input-container {
+      display: block;
+      position: sticky;
+      bottom: 0;
+      padding: 14px 16px 18px;
+      background: #ffffff;
+    }
+    input-area-v2 {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      max-width: 720px;
+      margin: 0 auto;
+      padding: 14px 20px;
+      border-radius: 28px;
+      background: #ffffff;
+      border: 1px solid #e2e8f0;
+      color: #64748b;
+      font-size: 14px;
+    }
+
+    /* Native Gemini fallback styles (visible when Extension is OFF) */
+    user-query {
+      display: block;
+      margin: 16px 0;
+    }
+    .user-query-bubble-with-background {
+      background: #f0f4f9;
+      border-radius: 20px;
+      padding: 12px 18px;
+      max-width: 75%;
+      margin-left: auto;
+      font-size: 14.5px;
+      line-height: 1.55;
+    }
+    body.dark-theme .user-query-bubble-with-background {
+      background: #282a2c;
+      color: #e3e3e3;
+    }
+    model-response {
+      display: block;
+      margin: 18px 0;
+    }
+    .presented-response-container {
+      display: flex;
+      gap: 14px;
+      align-items: flex-start;
+    }
+    .avatar-gutter {
+      width: 30px;
+      height: 30px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, #4285f4, #9b72cb);
+      color: #fff;
+      font-size: 14px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+    .response-container-content {
+      flex: 1;
+      min-width: 0;
+      font-size: 14.5px;
+      line-height: 1.65;
+    }
+    .markdown pre {
+      background: #1e2430;
+      color: #e2e8f0;
+      padding: 14px;
+      border-radius: 12px;
+      overflow-x: auto;
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 12.5px;
+    }
+    .response-footer {
+      display: flex;
+      gap: 10px;
+      font-size: 12px;
+      color: #64748b;
+      margin-top: 6px;
+    }
+  </style>
+</head>
+<body>
+  <div class="toolbar">
+    <div class="toolbar-group">
+      <strong>젬톡 로컬 테스트</strong>
+      <button id="btnToggle" class="btn primary">익스텐션 ON</button>
+      <label class="btn" style="display:inline-flex;align-items:center;gap:6px;">
+        프로필 <span id="sizeLabel">60px</span>
+        <input id="rangeSize" type="range" min="52" max="100" step="4" value="60" style="width:90px;" />
+      </label>
+      <button id="btnSplit" class="btn">문단 분할: ON</button>
+    </div>
+    <div class="toolbar-group">
+      <button id="btnSimulateStream" class="btn primary">✨ 스트리밍(생각 중 → 표정 전환) 테스트</button>
+    </div>
+  </div>
+
+  <!-- Mimics real gemini.google.com custom element structure -->
+  <chat-window>
+  <infinite-scroller class="chat-history">
+    <div class="conversation-container" id="conversation">
+
+      <user-query>
+        <div class="user-query-bubble-with-background">
+          <div class="query-text">젬쨩! 나 이제 막 크롬 익스텐션 완성했어!</div>
+        </div>
+      </user-query>
+
+      <model-response>
+        <div class="response-container">
+          <div class="presented-response-container">
+            <div class="avatar-gutter"><bard-avatar>✦</bard-avatar></div>
+            <div class="response-container-content">
+              <message-content>
+                <div class="markdown">
+                  <p>와! 대박, 진짜 벌써 완성한 거야?! 너무 멋지다!</p>
+                  <p>내 프로필 사진 클릭해 보면 표정 8종을 마음대로 바꿀 수도 있어. 지금처럼 문단마다 말풍선이 따로 떠서 카톡하는 느낌 나지?</p>
+                  <pre><code>// gemini.google.com에서 model-response를 감지해
+// 원본 Angular DOM은 건드리지 않고 젬쨩 UI만 입힙니다!</code></pre>
+                </div>
+              </message-content>
+              <div class="response-footer">
+                <span>👍</span><span>👎</span><span>📋 복사</span><span>🔄 다시 생성</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </model-response>
+
+      <user-query>
+        <div class="user-query-bubble-with-background">
+          <div class="query-text">오늘 점심 뭐 먹을지 추천 좀 해줘!</div>
+        </div>
+      </user-query>
+
+      <model-response>
+        <div class="response-container">
+          <div class="presented-response-container">
+            <div class="avatar-gutter"><bard-avatar>✦</bard-avatar></div>
+            <div class="response-container-content">
+              <message-content>
+                <div class="markdown">
+                  <p>오늘 점심 꿀팁 추천해 줄게 ✨</p>
+                  <ul>
+                    <li>바삭한 돈까스 + 냉모밀 세트</li>
+                    <li>얼큰한 김치찌개에 계란말이 추가</li>
+                    <li>가볍게 먹고 싶다면 연어 포케!</li>
+                  </ul>
+                  <p>딱 끌리는 메뉴 있으면 바로 골라봐 😉</p>
+                </div>
+              </message-content>
+              <div class="response-footer">
+                <span>👍</span><span>👎</span><span>📋 복사</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </model-response>
+
+    </div>
+  </infinite-scroller>
+  <input-container>
+    <input-area-v2>
+      <span>+</span>
+      <span style="flex:1;">Gemini에게 물어보기</span>
+      <span>🎤</span>
+    </input-area-v2>
+  </input-container>
+  </chat-window>
+
+  <script src="src/config/gemchan.js"></script>
+  <script src="src/content/gemini-adapter.js"></script>
+  <script>
+    let enabled = true;
+    let split = true;
+
+    function push(patch) {
+      window.dispatchEvent(new CustomEvent('aichan:settings-changed', { detail: patch }));
+    }
+
+    document.getElementById('btnToggle').addEventListener('click', (e) => {
+      enabled = !enabled;
+      e.target.textContent = enabled ? '익스텐션 ON' : '익스텐션 OFF';
+      e.target.classList.toggle('primary', enabled);
+      push({ enabled });
+    });
+
+    document.getElementById('rangeSize').addEventListener('input', (e) => {
+      const size = Number(e.target.value);
+      document.getElementById('sizeLabel').textContent = `${size}px`;
+      push({ avatarSize: size });
+    });
+
+    document.getElementById('btnSplit').addEventListener('click', (e) => {
+      split = !split;
+      e.target.textContent = split ? '문단 분할: ON' : '문단 분할: OFF';
+      push({ splitBubbles: split });
+    });
+
+    document.getElementById('btnSimulateStream').addEventListener('click', () => {
+      const conv = document.getElementById('conversation');
+
+      const uq = document.createElement('user-query');
+      uq.innerHTML = `<div class="user-query-bubble-with-background"><div class="query-text">혹시 내일 비 올까? 안 오면 좋겠는데...</div></div>`;
+      conv.appendChild(uq);
+
+      const mr = document.createElement('model-response');
+      mr.setAttribute('aria-busy', 'true');
+      mr.innerHTML = `
+        <div class="response-container">
+          <div class="presented-response-container">
+            <div class="avatar-gutter"><bard-avatar>✦</bard-avatar></div>
+            <div class="response-container-content">
+              <message-content><div class="markdown"><p>잠깐만 확인해 볼게...</p></div></message-content>
+            </div>
+          </div>
+        </div>
+      `;
+      conv.appendChild(mr);
+      mr.scrollIntoView({ behavior: 'smooth', block: 'end' });
+
+      const md = mr.querySelector('.markdown');
+      setTimeout(() => {
+        md.innerHTML = `<p>미안해 ㅠㅠ 실시간 날씨 정보는 여기 로컬 테스트에서는 바로 못 가져와.</p><p>대신 실제 gemini.google.com에 익스텐션을 올리면 스트리밍 중에는 이렇게 '생각 중' 표정이었다가, 답변이 끝나면 내용에 맞춰 표정이 자동으로 바뀌어!</p>`;
+        mr.removeAttribute('aria-busy');
+      }, 1800);
+    });
+  </script>
+</body>
+</html>
