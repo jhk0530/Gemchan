@@ -10,8 +10,7 @@
     { id: '08-pout', label: '삐침', file: 'assets/gemchan/08-pout.png', tag: '아쉬움' }
   ];
 
-  const AVATAR_SIZE_MIN = 52;
-  const AVATAR_SIZE_MAX = 100;
+  const AVATAR_SIZE_MIN = 4;
   const AVATAR_SIZE_STEP = 4;
 
   const DEFAULT_SETTINGS = {
@@ -29,7 +28,7 @@
     const num = Number(value);
     if (!Number.isFinite(num)) return DEFAULT_SETTINGS.avatarSize;
     const snapped = Math.round(num / AVATAR_SIZE_STEP) * AVATAR_SIZE_STEP;
-    return Math.max(AVATAR_SIZE_MIN, Math.min(AVATAR_SIZE_MAX, snapped));
+    return Math.max(AVATAR_SIZE_MIN, snapped);
   }
 
   function getExpressionById(id) {
@@ -158,7 +157,6 @@
   window.GemChanConfig = {
     EXPRESSIONS: GEMCHAN_EXPRESSIONS,
     AVATAR_SIZE_MIN,
-    AVATAR_SIZE_MAX,
     AVATAR_SIZE_STEP,
     DEFAULT_SETTINGS,
     clampAvatarSize,

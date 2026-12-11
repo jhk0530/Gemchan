@@ -40,7 +40,7 @@
     }
 
     elBtnSizeDown.disabled = size <= Config.AVATAR_SIZE_MIN;
-    elBtnSizeUp.disabled = size >= Config.AVATAR_SIZE_MAX;
+    elBtnSizeUp.disabled = false;
     elBtnSizeDown.title = `프로필 작게 (${size}px)`;
     elBtnSizeUp.title = `프로필 크게 (${size}px)`;
   }
