@@ -8,7 +8,7 @@
 </head>
 <body>
   <div class="app">
-    <!-- Header -->
+    <!-- Single-Row Header -->
     <header class="header">
       <div class="brand">
         <div class="brand-avatar-wrap">
@@ -24,6 +24,10 @@
           placeholder="젬쨩"
           aria-label="이름 설정"
         />
+        <div class="size-stepper" role="group" aria-label="프로필 크기 조절">
+          <button type="button" id="btnSizeDown" class="step-btn" title="프로필 작게">−</button>
+          <button type="button" id="btnSizeUp" class="step-btn" title="프로필 크게">+</button>
+        </div>
       </div>
 
       <label class="switch" title="익스텐션 켜기/끄기">
@@ -31,16 +35,6 @@
         <span class="slider"></span>
       </label>
     </header>
-
-    <!-- Controls -->
-    <main class="controls">
-      <div class="field">
-        <label class="field-label" for="avatarSizeInput">
-          프로필 크기 <span id="avatarSizeValue" class="value-chip">60px</span>
-        </label>
-        <input type="range" id="avatarSizeInput" min="52" max="100" step="4" value="60" class="range-input" />
-      </div>
-    </main>
 
     <!-- Footer Links -->
     <footer class="footer">

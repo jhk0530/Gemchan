@@ -7,8 +7,8 @@
   const elToggleEnabled = document.getElementById('toggleEnabled');
   const elBrandAvatar = document.getElementById('brandAvatar');
   const elAiName = document.getElementById('aiNameInput');
-  const elAvatarSize = document.getElementById('avatarSizeInput');
-  const elAvatarSizeVal = document.getElementById('avatarSizeValue');
+  const elBtnSizeDown = document.getElementById('btnSizeDown');
+  const elBtnSizeUp = document.getElementById('btnSizeUp');
 
   function getActiveAvatarSrc() {
     if (settings.customAvatarDataUrl) return settings.customAvatarDataUrl;
@@ -38,8 +38,11 @@
     if (document.activeElement !== elAiName) {
       elAiName.value = settings.aiName || '';
     }
-    elAvatarSize.value = size;
-    elAvatarSizeVal.textContent = `${size}px`;
+
+    elBtnSizeDown.disabled = size <= Config.AVATAR_SIZE_MIN;
+    elBtnSizeUp.disabled = size >= Config.AVATAR_SIZE_MAX;
+    elBtnSizeDown.title = `프로필 작게 (${size}px)`;
+    elBtnSizeUp.title = `프로필 크게 (${size}px)`;
   }
 
   elToggleEnabled.addEventListener('change', (e) => {
@@ -50,8 +53,14 @@
     updateSetting({ aiName: e.target.value });
   });
 
-  elAvatarSize.addEventListener('input', (e) => {
-    updateSetting({ avatarSize: Number(e.target.value) });
+  elBtnSizeDown.addEventListener('click', () => {
+    const next = Config.clampAvatarSize(settings.avatarSize - Config.AVATAR_SIZE_STEP);
+    updateSetting({ avatarSize: next });
+  });
+
+  elBtnSizeUp.addEventListener('click', () => {
+    const next = Config.clampAvatarSize(settings.avatarSize + Config.AVATAR_SIZE_STEP);
+    updateSetting({ avatarSize: next });
   });
 
   Config.loadSettings().then((loaded) => {
