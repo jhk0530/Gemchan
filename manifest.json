@@ -1,8 +1,11 @@
 {
   "manifest_version": 3,
-  "name": "젬톡",
+  "name": "젬쨩",
+  "short_name": "젬쨩",
   "version": "0.1.0",
   "description": "Gemini 채팅 화면을 젬쨩 카카오톡 메신저 UI로 변환해 주는 크롬 익스텐션",
+  "author": "Jinhwan Kim",
+  "homepage_url": "https://github.com/jhk0530/Gemchan",
   "icons": {
     "16": "icons/icon16.png",
     "48": "icons/icon48.png",
@@ -12,7 +15,7 @@
     "storage"
   ],
   "action": {
-    "default_title": "젬톡 설정",
+    "default_title": "젬쨩",
     "default_popup": "src/popup/popup.html",
     "default_icon": {
       "16": "icons/icon16.png",

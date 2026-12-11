@@ -1,4 +1,4 @@
-# 젬톡 (Gemchan)
+# 젬쨩 (Gemchan)
 
 Google **Gemini**(`https://gemini.google.com/*`)의 채팅 화면을 **제미나이쨩(젬쨩)** 프로필 사진과 말풍선이 있는 카카오톡 스타일 메신저 UI로 변환해 주는 크롬 익스텐션(Manifest V3)입니다.
 
