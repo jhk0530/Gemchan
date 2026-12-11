@@ -3,7 +3,7 @@
   "name": "젬쨩",
   "short_name": "젬쨩",
   "version": "0.1.0",
-  "description": "Gemini 채팅 화면을 젬쨩 카카오톡 메신저 UI로 변환해 주는 크롬 익스텐션",
+  "description": "Gemini를 젬쨩 채팅으로 바꾸는 크롬 익스텐션",
   "author": "Jinhwan Kim",
   "homepage_url": "https://github.com/jhk0530/Gemchan",
   "icons": {
@@ -11,9 +11,7 @@
     "48": "icons/icon48.png",
     "128": "icons/icon128.png"
   },
-  "permissions": [
-    "storage"
-  ],
+  "permissions": ["storage"],
   "action": {
     "default_title": "젬쨩",
     "default_popup": "src/popup/popup.html",
@@ -25,27 +23,16 @@
   },
   "content_scripts": [
     {
-      "matches": [
-        "https://gemini.google.com/*"
-      ],
-      "css": [
-        "src/content/messenger.css"
-      ],
-      "js": [
-        "src/config/gemchan.js",
-        "src/content/gemini-adapter.js"
-      ],
+      "matches": ["https://gemini.google.com/*"],
+      "css": ["src/content/messenger.css"],
+      "js": ["src/config/gemchan.js", "src/content/gemini-adapter.js"],
       "run_at": "document_idle"
     }
   ],
   "web_accessible_resources": [
     {
-      "resources": [
-        "assets/gemchan/*.png"
-      ],
-      "matches": [
-        "https://gemini.google.com/*"
-      ]
+      "resources": ["assets/gemchan/*.png"],
+      "matches": ["https://gemini.google.com/*"]
     }
   ]
 }
